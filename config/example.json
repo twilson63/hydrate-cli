@@ -1,0 +1,26 @@
+{
+  "_comment": "Example configuration file for hydrate-tokens CLI",
+  "nodeUrl": "http://localhost:8734",
+  "processes": [
+    "example-process-1",
+    "example-process-2",
+    "example-process-3"
+  ],
+  "waiting": {
+    "interval": 2000,
+    "adaptive": true,
+    "maxInterval": 10000,
+    "minInterval": 500
+  },
+  "output": {
+    "format": "simple",
+    "logLevel": "info",
+    "showProgress": true,
+    "colors": true
+  },
+  "retry": {
+    "maxAttempts": 3,
+    "backoff": 1000
+  },
+  "environment": "development"
+}

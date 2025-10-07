@@ -1,0 +1,21 @@
+{
+  "nodeUrl": "https://ao-mainnet.com",
+  "processes": [],
+  "waiting": {
+    "interval": 5000,
+    "adaptive": true,
+    "maxInterval": 30000,
+    "minInterval": 1000
+  },
+  "output": {
+    "format": "json",
+    "logLevel": "info",
+    "showProgress": false,
+    "colors": false
+  },
+  "retry": {
+    "maxAttempts": 5,
+    "backoff": 2000
+  },
+  "environment": "production"
+}

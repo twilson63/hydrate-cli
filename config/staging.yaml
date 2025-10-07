@@ -1,0 +1,23 @@
+nodeUrl: "https://ao-staging.com"
+processes:
+  - "staging-process-1"
+  - "staging-process-2"
+  - "staging-process-3"
+
+waiting:
+  interval: 3000
+  adaptive: true
+  maxInterval: 20000
+  minInterval: 1000
+
+output:
+  format: "table"
+  logLevel: "info"
+  showProgress: true
+  colors: true
+
+retry:
+  maxAttempts: 4
+  backoff: 1500
+
+environment: "staging"
