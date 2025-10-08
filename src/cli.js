@@ -5,6 +5,10 @@ const { Logger } = require('./utils/logger');
 const { ErrorHandler } = require('./utils/errors');
 const { TokenHydrator } = require('./hydrator');
 const { ProgressManager } = require('./utils/progress');
+const { EnhancedCLI } = require('./cli/enhancedCLI');
+const { LiveTail } = require('./cli/liveTail');
+const { LogAnalyzer } = require('./cli/logAnalyzer');
+const { Dashboard } = require('./cli/dashboard');
 
 /**
  * Main CLI application
@@ -40,8 +44,8 @@ class HydrateTokensCLI {
       // Log configuration summary
       this.logger.info(getConfigSummary(this.config));
       
-      // Validate that we have processes to hydrate
-      if (this.config.processes.length === 0) {
+      // Validate that we have processes to hydrate (only if not in live-log mode)
+      if (!this.config.slotLogging?.enabled && this.config.processes.length === 0) {
         throw new Error('No processes specified for hydration. Use --processes, HB_PROCESSES environment variable, or specify processes in config file.');
       }
 
@@ -250,26 +254,38 @@ class HydrateTokensCLI {
 Hydrate Tokens CLI v2.0.0
 
 Usage: hydrate-tokens [options]
+       hydrate-tokens <command> [options]
 
 Options:
   -c, --config <path>           Configuration file path
   -p, --processes <processes>   Comma-separated process IDs
   -u, --url <url>               Target node URL
-  -i, --interval <ms>             Waiting interval in milliseconds
-  -f, --format <format>           Output format (simple|table|json)
-  -l, --log-level <level>         Log level (debug|info|warn|error)
-  --no-progress                   Disable progress indicators
-  --no-colors                     Disable colored output
-  -e, --environment <env>         Environment (development|staging|production)
-  -h, --help                      Display help
+  -i, --interval <ms>           Waiting interval in milliseconds
+  -f, --format <format>         Output format (simple|table|json)
+  -l, --log-level <level>       Log level (debug|info|warn|error)
+  --no-progress                 Disable progress indicators
+  --no-colors                   Disable colored output
+  -e, --environment <env>       Environment (development|staging|production)
+  --live-log                    Enable real-time slot logging
+  -h, --help                    Display help
+
+Commands:
+  tail                          Real-time log monitoring
+  analyze                       Comprehensive log analysis
+  dashboard                     Interactive real-time dashboard
+  export                        Export log data to various formats
+  help                          Display detailed help for commands
 
 Environment Variables:
-  HB_URL                          Target node URL
-  HB_PROCESSES                    Comma-separated process IDs
-  HB_INTERVAL                     Waiting interval in milliseconds
-  HB_FORMAT                       Output format
-  HB_LOG_LEVEL                    Log level
-  NODE_ENV                        Environment
+  HB_URL                        Target node URL
+  HB_PROCESSES                  Comma-separated process IDs
+  HB_INTERVAL                   Waiting interval in milliseconds
+  HB_FORMAT                     Output format
+  HB_LOG_LEVEL                  Log level
+  NODE_ENV                      Environment
+  HB_SLOT_LOGGING               Enable slot logging (true/false)
+  HB_SLOT_LOG_FILE              Slot logging output file
+  HB_SLOT_LOG_FORMAT            Slot logging format (json/structured)
 
 Examples:
   # Basic usage with CLI args
@@ -283,25 +299,197 @@ Examples:
   export HB_PROCESSES="process1,process2"
   hydrate-tokens
 
+  # Enable live slot logging
+  hydrate-tokens --processes "process1,process2" --live-log
+
+  # Use live tail tools
+  hydrate-tokens tail --dir ./logs
+  hydrate-tokens analyze --dir ./logs --output summary
+  hydrate-tokens dashboard --dir ./logs
+
 For more information, see the documentation at:
 https://github.com/ao-network/hydrate-tokens-cli
     `);
+  }
+
+  /**
+   * Handle live tail command
+   */
+  async handleTailCommand(options) {
+    try {
+      this.logger.info('Starting live tail...');
+      
+      // Parse slot range
+      let slotRange = null;
+      if (options.slotRange) {
+        const [min, max] = options.slotRange.split('-').map(Number);
+        slotRange = [min, max];
+      }
+      
+      // Create live tail instance
+      const liveTail = new LiveTail({
+        logFile: options.file,
+        logDir: options.dir,
+        format: options.format,
+        tailLines: parseInt(options.lines),
+        refreshInterval: parseInt(options.refresh),
+        colors: options.colors,
+        showStats: options.stats,
+        logger: this.logger
+      });
+      
+      // Set filters
+      if (options.level) {
+        liveTail.setFilter('level', options.level);
+      }
+      
+      if (options.process) {
+        liveTail.setFilter('processId', options.process);
+      }
+      
+      if (slotRange) {
+        liveTail.setFilter('slotRange', slotRange);
+      }
+      
+      if (options.search) {
+        liveTail.setFilter('searchTerm', options.search);
+      }
+      
+      // Handle export
+      if (options.export) {
+        liveTail.on('stop', () => {
+          const data = liveTail.exportData(options.export);
+          
+          if (options.output) {
+            require('fs').writeFileSync(options.output, data);
+            this.logger.info(`Data exported to: ${options.output}`);
+          } else {
+            console.log(data);
+          }
+        });
+      }
+      
+      // Start live tail
+      await liveTail.start();
+      
+    } catch (error) {
+      this.errorHandler.handle(error, { type: 'tail_command' });
+      throw error;
+    }
+  }
+
+  /**
+   * Handle analyze command
+   */
+  async handleAnalyzeCommand(options) {
+    try {
+      this.logger.info('Starting log analysis...');
+      
+      // Parse options
+      const logFiles = options.files ? options.files.split(',') : [];
+      const processIds = options.processes ? options.processes.split(',') : [];
+      let slotRange = null;
+      let timeRange = null;
+      
+      if (options.slotRange) {
+        const [min, max] = options.slotRange.split('-').map(Number);
+        slotRange = [min, max];
+      }
+      
+      if (options.timeRange) {
+        const [start, end] = options.timeRange.split(',');
+        timeRange = [new Date(start).getTime(), new Date(end).getTime()];
+      }
+      
+      const errorTypes = options.errorTypes ? options.errorTypes.split(',') : [];
+      
+      // Create analyzer
+      const analyzer = new LogAnalyzer({
+        logFiles,
+        logDir: options.dir,
+        outputFormat: options.output,
+        processIds,
+        slotRange,
+        timeRange,
+        errorTypes,
+        includeMetrics: options.includeMetrics,
+        logger: this.logger
+      });
+      
+      // Run analysis
+      const results = await analyzer.analyze();
+      
+      // Output results
+      const output = analyzer.exportResults();
+      
+      if (options.report) {
+        require('fs').writeFileSync(options.report, output);
+        this.logger.info(`Analysis report saved to: ${options.report}`);
+      } else {
+        console.log(output);
+      }
+      
+      this.logger.info('Analysis completed successfully');
+      
+    } catch (error) {
+      this.errorHandler.handle(error, { type: 'analyze_command' });
+      throw error;
+    }
+  }
+
+  /**
+   * Handle dashboard command
+   */
+  async handleDashboardCommand(options) {
+    try {
+      this.logger.info('Starting dashboard...');
+      
+      // Create dashboard
+      const dashboard = new Dashboard({
+        logFile: options.file,
+        logDir: options.dir,
+        refreshInterval: parseInt(options.refresh),
+        showProgress: options.progress,
+        showErrors: options.errors,
+        showPerformance: options.performance,
+        logger: this.logger
+      });
+      
+      // Start dashboard
+      await dashboard.start();
+      
+    } catch (error) {
+      this.errorHandler.handle(error, { type: 'dashboard_command' });
+      throw error;
+    }
   }
 }
 
 // Main execution
 async function main() {
-  const cli = new HydrateTokensCLI();
-  
-  // Check for help flag
   const args = process.argv.slice(2);
-  if (args.includes('-h') || args.includes('--help')) {
-    cli.displayHelp();
-    process.exit(0);
-  }
   
-  await cli.initialize();
-  await cli.run();
+  // Check for subcommands first
+  const commands = ['tail', 'analyze', 'dashboard', 'export', 'help'];
+  const hasCommand = args.length > 0 && commands.includes(args[0]);
+  
+  if (hasCommand) {
+    // Use enhanced CLI for subcommands
+    const enhancedCli = new EnhancedCLI();
+    await enhancedCli.run();
+  } else {
+    // Use main CLI for hydration
+    const cli = new HydrateTokensCLI();
+    
+    // Check for help flag
+    if (args.includes('-h') || args.includes('--help')) {
+      cli.displayHelp();
+      process.exit(0);
+    }
+    
+    await cli.initialize();
+    await cli.run();
+  }
 }
 
 // Run the CLI
@@ -312,4 +500,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { HydrateTokensCLI };
+module.exports = { HydrateTokensCLI, main };

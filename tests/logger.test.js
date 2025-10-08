@@ -130,10 +130,19 @@ describe('Logger', () => {
   describe('Color Support', () => {
     test('should disable colors when colors option is false', () => {
       logger.colors = false;
+      logger.showTimestamp = false; // Disable timestamp for this test
+      logger.format = 'simple'; // Use simple format
       logger.level = 'info';
       logger.info('test message');
       
-      expect(consoleSpy.log).toHaveBeenCalledWith('test message');
+      // The output should contain the message without ANSI color codes
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        expect.stringContaining('test message')
+      );
+      
+      // Should not contain ANSI color codes
+      const callArgs = consoleSpy.log.mock.calls[0][0];
+      expect(callArgs).not.toMatch(/\x1b\[[0-9;]*m/); // No ANSI escape codes
     });
 
     test('should enable colors when colors option is true', () => {

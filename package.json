@@ -4,11 +4,16 @@
   "description": "Enhanced CLI tool for hydrating AO processes with configurable inputs and improved monitoring",
   "main": "src/index.js",
   "bin": {
-    "hydrate-tokens": "./src/cli.js"
+    "hydrate-tokens": "./src/cli.js",
+    "hydrate-tokens-monitor": "./src/cli/enhancedCLI.js"
   },
   "scripts": {
     "start": "node src/cli.js",
     "dev": "node src/cli.js --config config/development.json",
+    "monitor": "node src/cli/enhancedCLI.js",
+    "tail": "node src/cli/enhancedCLI.js tail",
+    "analyze": "node src/cli/enhancedCLI.js analyze",
+    "dashboard": "node src/cli/enhancedCLI.js dashboard",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
@@ -29,10 +34,15 @@
   "author": "AO Hydrate Tokens Team",
   "license": "MIT",
   "dependencies": {
+    "blessed": "^0.1.81",
+    "blessed-contrib": "^4.11.0",
     "chalk": "^4.1.2",
+    "chokidar": "^4.0.3",
     "cli-progress": "^3.12.0",
     "commander": "^9.4.1",
+    "csv-parser": "^3.2.0",
     "js-yaml": "^4.1.0",
+    "json2csv": "^6.0.0-alpha.2",
     "ora": "^5.4.1",
     "yup": "^0.32.11"
   },

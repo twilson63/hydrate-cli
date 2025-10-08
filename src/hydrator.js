@@ -1,16 +1,29 @@
 const { retryWithBackoff, NetworkError, ProcessError } = require('./utils/errors');
 const { ProcessProgress, SimpleProgress } = require('./utils/progress');
+const { SlotLogger } = require('./utils/slotLogger');
 
-/**
- * Token hydrator class that handles the core hydration logic
- */
-class TokenHydrator {
-  constructor(config, logger, errorHandler) {
-    this.config = config;
-    this.logger = logger;
-    this.errorHandler = errorHandler;
-    this.abortControllers = new Map();
-  }
+  /**
+   * Token hydrator class that handles the core hydration logic
+   */
+  class TokenHydrator {
+    constructor(config, logger, errorHandler) {
+      this.config = config;
+      this.logger = logger;
+      this.errorHandler = errorHandler;
+      this.abortControllers = new Map();
+      
+      // Initialize slot logger if enabled in config
+      this.slotLogger = null;
+      if (config.slotLogging && config.slotLogging.enabled) {
+        this.slotLogger = new SlotLogger({
+          logger: this.logger,
+          enabled: true,
+          logFile: config.slotLogging.logFile || null,
+          format: config.slotLogging.format || 'json',
+          includeMetrics: config.slotLogging.includeMetrics !== false
+        });
+      }
+    }
 
   /**
    * Fetch token information from SU router
@@ -47,6 +60,14 @@ class TokenHydrator {
               attempt,
               delay
             });
+            
+            // Log retry attempt in slot logger if available
+            if (this.slotLogger) {
+              this.slotLogger.logRetry(token, 0, attempt, delay, {
+                operation: 'fetchTokenInfo',
+                error: error.message
+              });
+            }
           },
           shouldRetry: (error) => error instanceof NetworkError && error.details.statusCode >= 500
         }
@@ -251,6 +272,14 @@ class TokenHydrator {
     try {
       processLogger.info(`Starting hydration for process ${token}`);
       
+      // Initialize slot logging for this process if enabled
+      if (this.slotLogger) {
+        this.slotLogger.startSlot(token, 0, 0, {
+          operation: 'hydration_start',
+          timestamp: new Date().toISOString()
+        });
+      }
+      
       // Fetch token information
       processLogger.debug('Fetching token information');
       const { nonce, name } = await this.fetchTokenInfo(token);
@@ -274,11 +303,21 @@ class TokenHydrator {
       // Wait for process to reach target slot
       let currentSlot = 0;
       let iterations = 0;
+      let lastLoggedSlot = 0;
       
       while (currentSlot < target) {
         try {
           currentSlot = await this.getCurrentSlot(token);
           progress.update(currentSlot);
+          
+          // Log slot progress if changed
+          if (currentSlot !== lastLoggedSlot && this.slotLogger) {
+            this.slotLogger.updateProgress(token, currentSlot, target, {
+              iteration: iterations,
+              interval: progress.getNextInterval()
+            });
+            lastLoggedSlot = currentSlot;
+          }
           
           if (this.config.output.format === 'simple') {
             processLogger.info(progress.format());
@@ -300,6 +339,15 @@ class TokenHydrator {
         } catch (error) {
           if (error instanceof NetworkError) {
             processLogger.warn(`Network error during slot check: ${error.message}`);
+            
+            // Log slot error in slot logger if available
+            if (this.slotLogger) {
+              this.slotLogger.logSlotError(token, currentSlot, error, {
+                iteration: iterations,
+                operation: 'slot_check'
+              });
+            }
+            
             // Continue with longer interval on network errors
             await new Promise(resolve => setTimeout(resolve, this.config.waiting.maxInterval));
           } else {
@@ -310,6 +358,15 @@ class TokenHydrator {
       
       // Final wait and setup recurring cron
       processLogger.info(`Reached target for process ${token} (${name}), setting up recurring cron`);
+      
+      // Log final slot completion
+      if (this.slotLogger) {
+        this.slotLogger.completeSlot(token, target, {
+          totalIterations: iterations,
+          operation: 'target_reached'
+        });
+      }
+      
       await new Promise(resolve => setTimeout(resolve, 10000));
       
       await this.triggerCron(token, 'every');
@@ -328,6 +385,15 @@ class TokenHydrator {
       
     } catch (error) {
       const duration = Date.now() - startTime;
+      
+      // Log error in slot logger if available
+      if (this.slotLogger) {
+        this.slotLogger.logSlotError(token, 0, error, {
+          duration,
+          operation: 'hydration_failed'
+        });
+      }
+      
       this.errorHandler.handle(error, { 
         processId: token, 
         duration,
@@ -378,6 +444,25 @@ class TokenHydrator {
     }
     
     this.abortControllers.clear();
+  }
+
+  /**
+   * Cleanup resources including slot logger
+   */
+  cleanup() {
+    this.logger.info('Cleaning up hydrator resources...');
+    
+    // Close slot logger if it exists
+    if (this.slotLogger) {
+      this.slotLogger.close();
+      this.logger.debug('Slot logger closed');
+    }
+    
+    // Close main logger file stream if it exists
+    if (this.logger && this.logger.close) {
+      this.logger.close();
+      this.logger.debug('Main logger file stream closed');
+    }
   }
 }
 

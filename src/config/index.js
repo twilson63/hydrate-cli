@@ -49,6 +49,14 @@ function validateConfig(config) {
     console.warn(`Warning: environment '${config.environment}' is not one of: ${validEnvs.join(', ')}`);
   }
   
+  // Validate slot logging format
+  if (config.slotLogging && config.slotLogging.format) {
+    const validFormats = ['json', 'structured'];
+    if (!validFormats.includes(config.slotLogging.format)) {
+      errors.push(`slotLogging.format must be one of: ${validFormats.join(', ')}`);
+    }
+  }
+  
   if (errors.length > 0) {
     throw new Error(`Configuration validation failed:\n${errors.join('\n')}`);
   }
@@ -76,7 +84,13 @@ const defaultConfig = {
     maxAttempts: 3,
     backoff: 1000
   },
-  environment: 'development'
+  environment: 'development',
+  slotLogging: {
+    enabled: false,
+    logFile: null,
+    format: 'json',
+    includeMetrics: true
+  }
 };
 
 /**
@@ -144,10 +158,14 @@ function loadConfiguration() {
     .option('-l, --log-level <level>', 'log level (debug|info|warn|error)', /^(debug|info|warn|error)$/i)
     .option('--no-progress', 'disable progress indicators')
     .option('--no-colors', 'disable colored output')
+    .option('--live-log', 'enable real-time slot logging')
     .option('-e, --environment <env>', 'environment (development|staging|production)', /^(development|staging|production)$/i);
 
   // Only parse if we're not in a test environment or if process.argv has real CLI args
-  if (process.env.NODE_ENV !== 'test' || process.argv.length > 2) {
+  const isTestEnvironment = process.env.NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined;
+  const hasRealCLIArgs = process.argv.length > 2 && !process.argv[2].startsWith('--');
+  
+  if (!isTestEnvironment || hasRealCLIArgs) {
     program.parse();
   }
   const cliOptions = program.opts();
@@ -186,9 +204,22 @@ function loadConfiguration() {
       format: process.env.HB_FORMAT,
       logLevel: process.env.HB_LOG_LEVEL
     },
-    environment: process.env.NODE_ENV
+    environment: process.env.NODE_ENV,
+    slotLogging: {
+      enabled: process.env.HB_SLOT_LOGGING ? 
+        (process.env.HB_SLOT_LOGGING.toLowerCase() === 'true') : undefined,
+      logFile: process.env.HB_SLOT_LOG_FILE || undefined,
+      format: process.env.HB_SLOT_LOG_FORMAT || undefined
+    }
   };
 
+  // Handle boolean string conversion for slot logging before cleanup
+  if (envConfig.slotLogging?.enabled === 'true' || envConfig.slotLogging?.enabled === 'TRUE' || envConfig.slotLogging?.enabled === 'True') {
+    envConfig.slotLogging.enabled = true;
+  } else if (envConfig.slotLogging?.enabled === 'false' || envConfig.slotLogging?.enabled === 'FALSE' || envConfig.slotLogging?.enabled === 'False') {
+    envConfig.slotLogging.enabled = false;
+  }
+  
   // Remove undefined values from envConfig
   Object.keys(envConfig).forEach(key => {
     if (envConfig[key] === undefined) {
@@ -219,7 +250,10 @@ function loadConfiguration() {
       showProgress: cliOptions.progress,
       colors: cliOptions.colors
     },
-    environment: cliOptions.environment
+    environment: cliOptions.environment,
+    slotLogging: {
+      enabled: cliOptions.liveLog || undefined
+    }
   };
 
   // Remove undefined values from cliConfig
@@ -238,6 +272,11 @@ function loadConfiguration() {
       }
     }
   });
+  
+  // Handle boolean conversion for slot logging
+  if (cliConfig.slotLogging?.enabled !== undefined) {
+    cliConfig.slotLogging.enabled = Boolean(cliConfig.slotLogging.enabled);
+  }
 
   // Merge configurations with precedence: CLI > env > file > defaults
   const finalConfig = {
@@ -262,6 +301,23 @@ function loadConfiguration() {
       ...(fileConfig.retry || {})
     }
   };
+  
+  // Handle slotLogging separately to ensure proper precedence
+  finalConfig.slotLogging = {
+    ...defaultConfig.slotLogging,
+    ...(fileConfig.slotLogging || {}),
+    ...(envConfig.slotLogging || {}),
+    ...(cliConfig.slotLogging || {})
+  };
+  
+  // Clean up null values in slotLogging to use defaults
+  if (finalConfig.slotLogging) {
+    Object.keys(finalConfig.slotLogging).forEach(key => {
+      if (finalConfig.slotLogging[key] === null) {
+        finalConfig.slotLogging[key] = defaultConfig.slotLogging[key];
+      }
+    });
+  }
 
   // Validate final configuration
   try {

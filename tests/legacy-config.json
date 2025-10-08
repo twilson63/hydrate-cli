@@ -1,0 +1,10 @@
+{
+  "nodeUrl": "http://localhost:8734",
+  "processes": [
+    "test-process"
+  ],
+  "output": {
+    "format": "simple",
+    "logLevel": "info"
+  }
+}

@@ -16,6 +16,11 @@ async function main() {
     output: {
       format: 'json',
       logLevel: 'info'
+    },
+    slotLogging: {
+      enabled: true,
+      logFile: './logs/slot-events.log',
+      format: 'json'
     }
   });
   
@@ -47,6 +52,12 @@ const { hydrator, logger, errorHandler, config } = createHydrator({
   retry: {
     maxAttempts: 5,
     backoff: 2000
+  },
+  slotLogging: {
+    enabled: true,
+    logFile: './logs/slot-events.log',
+    format: 'json',
+    includeMetrics: true
   }
 });
 
@@ -99,6 +110,11 @@ Main function for hydrating tokens programmatically.
     - `maxAttempts` (number): Maximum retry attempts
     - `backoff` (number): Base backoff time in milliseconds
   - `environment` (string): Environment name
+  - `slotLogging` (Object): Slot logging configuration
+    - `enabled` (boolean): Enable real-time slot logging
+    - `logFile` (string): Path to slot log file
+    - `format` (string): Slot log format ('json', 'structured')
+    - `includeMetrics` (boolean): Include performance metrics
 
 **Returns:**
 Promise<Object> - Hydration results
@@ -498,4 +514,84 @@ declare module 'hydrate-tokens-cli' {
   export function createHydrator(config: HydrationOptions): any;
   // ... other exports
 }
+```
+
+## CLI Commands
+
+### tail
+
+Real-time log monitoring with filtering and search capabilities.
+
+```bash
+hydrate-tokens tail [options]
+```
+
+**Options:**
+- `-f, --file <file>`: Specific log file to tail
+- `-d, --dir <directory>`: Log directory to watch (default: ./logs)
+- `-F, --format <format>`: Output format (simple, detailed, json)
+- `-n, --lines <number>`: Number of lines to show initially
+- `-r, --refresh <ms>`: Refresh interval in milliseconds
+- `--no-colors`: Disable colored output
+- `--no-stats`: Hide statistics
+- `-l, --level <level>`: Filter by log level (error, warn, info, debug)
+- `-p, --process <id>`: Filter by process ID
+- `-s, --slot-range <min-max>`: Filter by slot range (e.g., 100-200)
+- `-t, --search <term>`: Search term for filtering
+- `--export <format>`: Export data (json, csv)
+- `-o, --output <file>`: Output file for export
+
+### analyze
+
+Comprehensive log analysis and reporting.
+
+```bash
+hydrate-tokens analyze [options]
+```
+
+**Options:**
+- `-f, --files <files>`: Comma-separated list of log files
+- `-d, --dir <directory>`: Log directory to analyze
+- `-o, --output <format>`: Output format (json, csv, summary)
+- `-r, --report <file>`: Save report to file
+- `-p, --processes <ids>`: Filter by process IDs (comma-separated)
+- `-s, --slot-range <min-max>`: Filter by slot range
+- `-t, --time-range <start-end>`: Filter by time range (ISO format)
+- `-e, --error-types <types>`: Filter by error types (comma-separated)
+- `--include-metrics`: Include detailed performance metrics
+- `--patterns`: Enable pattern detection
+- `--performance`: Enable performance analysis
+
+### dashboard
+
+Interactive real-time dashboard.
+
+```bash
+hydrate-tokens dashboard [options]
+```
+
+**Options:**
+- `-f, --file <file>`: Specific log file to monitor
+- `-d, --dir <directory>`: Log directory to monitor
+- `-r, --refresh <ms>`: Refresh interval in milliseconds
+- `--no-progress`: Hide progress indicators
+- `--no-errors`: Hide error statistics
+- `--no-performance`: Hide performance metrics
+
+### export
+
+Export log data to various formats.
+
+```bash
+hydrate-tokens export [options]
+```
+
+**Options:**
+- `-f, --files <files>`: Comma-separated list of log files
+- `-d, --dir <directory>`: Log directory
+- `-o, --output <file>`: Output file
+- `-F, --format <format>`: Export format (json, csv)
+- `-p, --processes <ids>`: Filter by process IDs
+- `-s, --slot-range <min-max>`: Filter by slot range
+- `-t, --time-range <start-end>`: Filter by time range
 ```
