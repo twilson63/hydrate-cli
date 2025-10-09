@@ -57,6 +57,13 @@ function validateConfig(config) {
     }
   }
   
+  // Validate slot threshold
+  if (config.slotThreshold !== undefined) {
+    if (typeof config.slotThreshold !== 'number' || config.slotThreshold < 0) {
+      errors.push('slotThreshold must be a non-negative number');
+    }
+  }
+  
   if (errors.length > 0) {
     throw new Error(`Configuration validation failed:\n${errors.join('\n')}`);
   }
@@ -64,7 +71,7 @@ function validateConfig(config) {
   return true;
 }
 
-// Default configuration
+  // Default configuration
 const defaultConfig = {
   nodeUrl: 'http://localhost:8734',
   processes: [],
@@ -90,7 +97,8 @@ const defaultConfig = {
     logFile: null,
     format: 'json',
     includeMetrics: true
-  }
+  },
+  slotThreshold: 300000
 };
 
 /**

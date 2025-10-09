@@ -27,7 +27,7 @@ const tokens = {
 
 const HB_URL = 'http://localhost:8734'
 // const HB_URL = 'https://push-5.forward.computer'
-const hydrateToken = async (token) => {
+const hydrateToken = async (token, slotThreshold = 300000) => {
   const name = tokens[token].name
   const suRes = await fetch(`https://su-router.ao-testnet.xyz/${token}/latest`, {
     signal: AbortSignal.timeout(20000)
@@ -35,7 +35,7 @@ const hydrateToken = async (token) => {
   const nonce = suRes?.assignment?.tags?.find(t => t.name === 'Nonce')?.value || 0
   const target = parseInt(nonce)
   console.log({ token, target })
-  if (parseInt(nonce) > 300000) {
+  if (parseInt(nonce) > slotThreshold) {
     console.log(`Importing process ${token} (${name}), target: ${nonce}`)
     await fetch(`${HB_URL}/~genesis-wasm@1.0/import&process-id=${token}`)
       .catch(err => {
@@ -63,12 +63,17 @@ const hydrateToken = async (token) => {
   console.log(`Cron kicked off for process ${token} (${name})`)
 }
 
-const main = async () => {
+const main = async (slotThreshold = 300000) => {
   const promises = []
   for (const token of Object.keys(tokens)) {
-    promises.push(hydrateToken(token))
+    promises.push(hydrateToken(token, slotThreshold))
   }
   await Promise.all(promises)
 }
 
-main()
+// Allow slot threshold to be configured via command line argument or environment variable
+const slotThreshold = process.argv[2] ? parseInt(process.argv[2]) : 
+                     process.env.SLOT_THRESHOLD ? parseInt(process.env.SLOT_THRESHOLD) : 
+                     300000;
+
+main(slotThreshold)

@@ -17,5 +17,6 @@
     "maxAttempts": 5,
     "backoff": 2000
   },
-  "environment": "production"
+  "environment": "production",
+  "slotThreshold": 300000
 }

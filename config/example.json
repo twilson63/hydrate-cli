@@ -22,5 +22,6 @@
     "maxAttempts": 3,
     "backoff": 1000
   },
-  "environment": "development"
+  "environment": "development",
+  "slotThreshold": 300000
 }

@@ -96,11 +96,12 @@ const { SlotLogger } = require('./utils/slotLogger');
    * @param {string} name - Token name
    * @param {number} nonce - Target nonce
    */
-  async importProcess(token, name, nonce) {
-    if (nonce <= 300000) {
-      this.logger.debug(`Skipping import for ${token} - nonce ${nonce} <= 300000`);
-      return;
-    }
+   async importProcess(token, name, nonce) {
+     const threshold = this.config.slotThreshold || 300000;
+     if (nonce <= threshold) {
+       this.logger.debug(`Skipping import for ${token} - nonce ${nonce} <= ${threshold}`);
+       return;
+     }
 
     const controller = new AbortController();
     this.abortControllers.set(`import-${token}`, controller);

@@ -21,3 +21,4 @@ retry:
   backoff: 1500
 
 environment: "staging"
+slotThreshold: 300000

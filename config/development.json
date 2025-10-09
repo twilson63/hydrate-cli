@@ -1,9 +1,15 @@
 {
-  "nodeUrl": "http://localhost:8734",
+  "nodeUrl": "https://push-5.forward.computer",
   "processes": [
-    "process1",
-    "process2",
-    "process3"
+    "3biQvRjIp_9Qz1L9D3SJ9laK4akCkP-8bvAo3pQ6jVI",
+    "26BXDOZNPRhRwc7QFymTF5IJX-mBO2E8T8PN1Yj4olg",
+    "7I1lJy_MrxVBh_2BfqvwKPNpzpwU-N-wDpxO9NLVikU",
+    "7_psKu3QHwzc2PFCJk2lEwyitLJbz6Vj7hOcltOulj4",
+    "7enZBOhWsyU3A5oCt8HtMNNPHSxXYJVTlOGOetR9IDw",
+    "7j3jUyFpTuepg_uu_sJnwLE6KiTVuA9cLrkfOp2MFlo",
+    "9a_YP6M7iN7b6QUoSvpoV3oe3CqxosyuJnraCucy5ss",
+    "9eM72ObMJM6o3WHi6nTldwhHsCXSKgzz1hv-FpURZB4"
+
   ],
   "waiting": {
     "interval": 2000,
@@ -21,5 +27,6 @@
     "maxAttempts": 3,
     "backoff": 1000
   },
-  "environment": "development"
+  "environment": "development",
+  "slotThreshold": 100000
 }
