@@ -167,7 +167,8 @@ function loadConfiguration() {
     .option('--no-progress', 'disable progress indicators')
     .option('--no-colors', 'disable colored output')
     .option('--live-log', 'enable real-time slot logging')
-    .option('-e, --environment <env>', 'environment (development|staging|production)', /^(development|staging|production)$/i);
+    .option('-e, --environment <env>', 'environment (development|staging|production)', /^(development|staging|production)$/i)
+    .option('-t, --slot-threshold <threshold>', 'slot threshold for process imports', parseInt);
 
   // Only parse if we're not in a test environment or if process.argv has real CLI args
   const isTestEnvironment = process.env.NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined;
@@ -213,6 +214,7 @@ function loadConfiguration() {
       logLevel: process.env.HB_LOG_LEVEL
     },
     environment: process.env.NODE_ENV,
+    slotThreshold: process.env.SLOT_THRESHOLD ? parseInt(process.env.SLOT_THRESHOLD) : undefined,
     slotLogging: {
       enabled: process.env.HB_SLOT_LOGGING ? 
         (process.env.HB_SLOT_LOGGING.toLowerCase() === 'true') : undefined,
@@ -259,6 +261,7 @@ function loadConfiguration() {
       colors: cliOptions.colors
     },
     environment: cliOptions.environment,
+    slotThreshold: cliOptions.slotThreshold,
     slotLogging: {
       enabled: cliOptions.liveLog || undefined
     }

@@ -1,0 +1,177 @@
+{
+  "4hXj_E-5fAKmo4E8KjgQvuDJKAFk9P2grhycVmISDLs": {
+    "transactionId": "BR4P9HGUaeV29bSwfFmDa4gkWHGtbyLD2PJ0tid2LmM",
+    "date": "2025-10-09T14:44:29.000Z",
+    "timestamp": 1760021069000,
+    "dataSize": "199510781",
+    "bundledIn": "kHieWaEanydFUvkBFYTYKZRVOBF7YzXwXJ4XN4GnwgM",
+    "hoursFromNoon": -1.2586111111111111,
+    "minutesFromNoon": 75.51666666666667,
+    "beforeNoon": true,
+    "found": true
+  },
+  "DM3FoZUq_yebASPhgd8pEIRIzDW6muXEhxz5-JwbZwo": {
+    "transactionId": "MnG-MuGBlddR3IfntNiaXTL6u438_TGzPbQwrRapZHM",
+    "date": "2025-07-26T16:35:40.000Z",
+    "timestamp": 1753547740000,
+    "dataSize": "127204283",
+    "bundledIn": "wbg-HtBztYH2sS2zp0oS6OOt7qHRoQuOgdxIDn5Ecc8",
+    "hoursFromNoon": -1799.4055555555556,
+    "minutesFromNoon": 107964.33333333333,
+    "beforeNoon": true,
+    "found": true
+  },
+  "qNvAoz0TgcH7DMg8BCVn8jF32QH5L6T29VjHxhHqqGE": {
+    "transactionId": "S15CzUTxDcj8nEQyttZxJ6Pe4zS3TVegUA2qn4Q94ZI",
+    "date": "2025-05-07T13:05:39.000Z",
+    "timestamp": 1746623139000,
+    "dataSize": "49672802",
+    "bundledIn": "O_Djki1ZczhyDmlZ4ulWCQwBYFjP1oEedIb_I58eNVI",
+    "hoursFromNoon": -3722.9058333333332,
+    "minutesFromNoon": 223374.35,
+    "beforeNoon": true,
+    "found": true
+  },
+  "JN7wNs3adSspWhJ5RJxcFeAvu1MO9HlPhSCBWJrycnk": {
+    "transactionId": "aq4uWIIdHYiVeUlaE6NLLO879aCCMw3KcJUljaVU4QU",
+    "date": "2025-09-14T23:32:47.000Z",
+    "timestamp": 1757892767000,
+    "dataSize": "15060777",
+    "bundledIn": "mh0N9RRw-Y0m8zyyuAAm4EtUexJdWVHLySq4ONNHb6k",
+    "hoursFromNoon": -592.4536111111111,
+    "minutesFromNoon": 35547.21666666667,
+    "beforeNoon": true,
+    "found": true
+  },
+  "O2mmX6O7ZNUnRfE8pYtzTT2uH55dXrvIR8YeaOEsp9I": {
+    "transactionId": "h3jDPMym5PDRrjDkp0gnUj_fanZ3jzXXbh1iDOgVsh4",
+    "date": "2025-09-15T22:22:10.000Z",
+    "timestamp": 1757974930000,
+    "dataSize": "2063667",
+    "bundledIn": "pfl372L-sVthSyik4s8uzndu1XpRB4ukrChl8mJbDT8",
+    "hoursFromNoon": -569.6305555555556,
+    "minutesFromNoon": 34177.833333333336,
+    "beforeNoon": true,
+    "found": true
+  },
+  "t7_efxAUDftIEl9QfBi0KYSz8uHpMS81xfD3eqd89rQ": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:45.333Z"
+  },
+  "Jc2bcfEbwHFQ-qY4jqm8L5hc-SggeVA1zlW6DOICWgo": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:39.281Z"
+  },
+  "K59Wi9uKXBQfTn3zw7L_t-lwHAoq3Fx-V9sCyOY3dFE": {
+    "transactionId": "voOgSeb6uGQxZATsePuXiaG4Lv3bCzRW2T3XbL0szpM",
+    "date": "2025-10-03T19:38:51.000Z",
+    "timestamp": 1759520331000,
+    "dataSize": "804352",
+    "bundledIn": "junfYC2XBF0CWX0obKRWU9HZ8vKJX4EdM6e_GOo3UPk",
+    "hoursFromNoon": -140.3525,
+    "minutesFromNoon": 8421.15,
+    "beforeNoon": true,
+    "found": true
+  },
+  "s6jcB3ctSbiDNwR-paJgy5iOAhahXahLul8exSLHbGE": {
+    "transactionId": "UZoxnnqD7DLWKPLF79MTrIu5P9Jai_syRSj_QssCO04",
+    "date": "2025-10-05T22:48:03.000Z",
+    "timestamp": 1759704483000,
+    "dataSize": "1341117",
+    "bundledIn": "QajjfRtmu2mlcQ0bUBAyj13B65dvZJxtK735CxMvCeA",
+    "hoursFromNoon": -89.19916666666667,
+    "minutesFromNoon": 5351.95,
+    "beforeNoon": true,
+    "found": true
+  },
+  "uEqh7GDRNsn4izN95zdwIdUULwnG35it8B7C7EIjZfc": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:41.283Z"
+  },
+  "oX5gh0j-DNHUvolnujWqKRcrrna1e-dsyy6CAjqGtBc": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:41.901Z"
+  },
+  "gx_jKk-hy8-sB4Wv5WEuvTTVyIRWW3We7rRHthcohBQ": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:42.583Z"
+  },
+  "Zb5PFBVRiTo0Q7h7edGGsrXpDovAyAXAipEgYeB2tIc": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:43.186Z"
+  },
+  "eFlMR-9TPoaLZHbXaiCOlZovj1GWDojZ3xNQxrSVLL0": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:43.850Z"
+  },
+  "n2MhPK0O3yEvY2zW73sqcmWqDktJxAifJDrri4qireI": {
+    "found": false,
+    "message": "No checkpoint transactions found before 2025-10-10T19:24:44.519Z"
+  },
+  "7GoQfmSOct_aUOWKM4xbKGg6DzAmOgdKwg8Kf-CbHm4": {
+    "transactionId": "jP0zXMKpgZIgIqn9Cy6zsUn9dqpKLkQShAqtkl5Q7lI",
+    "date": "2025-10-06T23:16:14.000Z",
+    "timestamp": 1759792574000,
+    "dataSize": "1911450",
+    "bundledIn": "DI6dvLHXWcY9NM0K8KcvpGplkiQ3hsplLQnBo8-4FOY",
+    "hoursFromNoon": -64.72944444444444,
+    "minutesFromNoon": 3883.766666666667,
+    "beforeNoon": true,
+    "found": true
+  },
+  "xU9zFkq3X2ZQ6olwNVvr1vUWIjc3kXTWr7xKQD6dh10": {
+    "transactionId": "Rac97oriNCcOt82iVQWh2bLemGsVOKgqwuC34jiAtDg",
+    "date": "2025-09-19T23:07:59.000Z",
+    "timestamp": 1758323279000,
+    "dataSize": "172566115",
+    "bundledIn": "0tbIMBfFTmzR9P3SkR4Uu6uZGVFKH6RSPzXO67puKFY",
+    "hoursFromNoon": -472.86694444444447,
+    "minutesFromNoon": 28372.016666666666,
+    "beforeNoon": true,
+    "found": true
+  },
+  "vJY-ed1Aoa0pGgQ30BcpO9ehGBu1PfNHUlwV9W8_n5A": {
+    "transactionId": "Q_2o0S83uDRcj5SiQr0JaHLvfMxK862NsKU5Bi7O7nk",
+    "date": "2025-09-09T08:08:51.000Z",
+    "timestamp": 1757405331000,
+    "dataSize": "57881523",
+    "bundledIn": "pmX0urMbeqXLcdIYgOz_YxNI1u6OCJRyiUrv5YmTJYI",
+    "hoursFromNoon": -727.8525,
+    "minutesFromNoon": 43671.15,
+    "beforeNoon": true,
+    "found": true
+  },
+  "jtGHIv6MRIwUSlxVUTDwX7X0gYEGKQynIqvkelIOdL4": {
+    "transactionId": "iwpWcG1x2ks5pEyK3AGJZzRPNS3N9ruG3FEBhf4rK2k",
+    "date": "2025-10-03T08:50:43.000Z",
+    "timestamp": 1759481443000,
+    "dataSize": "1600586",
+    "bundledIn": "dKm-n_kb_xqsMfEiEg4vE0DVnE_-KUDTt8zjvpF5yHg",
+    "hoursFromNoon": -151.15472222222223,
+    "minutesFromNoon": 9069.283333333333,
+    "beforeNoon": true,
+    "found": true
+  },
+  "7j3jUyFpTuepg_uu_sJnwLE6KiTVuA9cLrkfOp2MFlo": {
+    "transactionId": "wPxG6hdIFuxW2_kyKSb7NKEXqbB6uaRMoBoIB2b6Ty4",
+    "date": "2025-03-19T19:39:04.000Z",
+    "timestamp": 1742413144000,
+    "dataSize": "658211",
+    "bundledIn": "fZW6iPqEpCy_oNmSvjfOMneP8oVZjmjQzxwh80a5lkM",
+    "hoursFromNoon": -4892.348888888889,
+    "minutesFromNoon": 293540.93333333335,
+    "beforeNoon": true,
+    "found": true
+  },
+  "7zH9dlMNoxprab9loshv3Y7WG45DOny_Vrq9KrXObdQ": {
+    "transactionId": "j7roD4uDdvgTuNGM48NzhWn4J34JR2AqZXnnJWinjY4",
+    "date": "2025-09-23T20:39:05.000Z",
+    "timestamp": 1758659945000,
+    "dataSize": "6041900",
+    "bundledIn": "5nADM2diL-ArmTpwTFa1XyLWB7iPq4M6LhSOqTzAGvI",
+    "hoursFromNoon": -379.3486111111111,
+    "minutesFromNoon": 22760.916666666668,
+    "beforeNoon": true,
+    "found": true
+  }
+}
